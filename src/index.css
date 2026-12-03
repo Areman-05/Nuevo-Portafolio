@@ -1,9 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Instrument+Serif:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "DM Mono", monospace;
+  --font-sans: "Outfit", "Helvetica Neue", Arial, sans-serif;
 }
 
 :root {
@@ -28,8 +29,8 @@
 html, body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg-primary);
-  color: var(--text-main);
+  background: #e4e1da;
+  color: #141414;
   overflow-x: clip;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -38,8 +39,8 @@ html, body {
 }
 
 ::selection {
-  background: #f0ede6;
-  color: #060606;
+  background: #141414;
+  color: #ffffff;
 }
 
 /* Floating Project Image Preview */
@@ -77,16 +78,16 @@ html, body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #060606;
+  background: #e4e1da;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222222;
+  background: #c4c0b8;
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #444444;
+  background: #8c8c8c;
 }
 
 /* Animations */
@@ -126,18 +127,3 @@ html, body {
   animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Custom cursor (fine pointers only) */
-/* Avoid universal * selector — it forces style recalc on every hover and lags weak GPUs */
-html.has-cursor {
-  cursor: none !important;
-}
-html.has-cursor a,
-html.has-cursor button,
-html.has-cursor [role="button"],
-html.has-cursor input,
-html.has-cursor textarea,
-html.has-cursor select,
-html.has-cursor label,
-html.has-cursor summary {
-  cursor: none !important;
-}

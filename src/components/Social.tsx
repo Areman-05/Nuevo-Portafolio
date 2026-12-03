@@ -1,3 +1,4 @@
+// Contact links + inline icons (currentColor), shared by Contact and Footer
 export const EMAIL = "pab4822@outlook.com"
 
 const GITHUB =

@@ -1,65 +1,64 @@
-import { useEffect, useRef, useState } from "react"
+import { Link } from "react-router"
 import { useLang } from "../i18n"
 
-const u = (id: string) =>
-  `https://images.unsplash.com/${id}?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=80&w=900`
+type Bleed = { at: string; r: number } // spot in the padded letter box, radius in em
+type Letter = { ch: string; bleed?: Bleed[] }
 
-type Word = { text: string; cls?: string; img?: string; shape?: string; side?: "l" | "r" }
-
-const LINES: { word: Word; end?: boolean }[] = [
-  { word: { text: "Si puedes", img: u("photo-1693648793394-0b76b7eb042e"), shape: "shape-circle", side: "r" } },
-  { end: true, word: { text: "diseñar", cls: "text-[#828079]", img: u("photo-1498075702571-ecb018f3752d"), shape: "shape-arch", side: "l" } },
-  { end: true, word: { text: "una cosa,", img: u("photo-1736641933920-a8ce493f554f"), shape: "shape-square", side: "l" } },
-  { word: { text: "puedes", cls: "home-outline", img: u("photo-1714765761465-e7a4974fa05b"), shape: "shape-tall", side: "r" } },
-  { end: true, word: { text: "diseñarlo", img: u("photo-1717155970253-b7a4bcfaf7d8"), shape: "shape-diamond", side: "l" } },
-  { word: { text: "todo.", cls: "text-[#8f1018]", img: u("photo-1554104683-c7063687d649"), shape: "shape-wide", side: "r" } },
+// Where the ink opens up, like the reference print: a few extremities, never everything
+const WORDS: Letter[][] = [
+  [
+    { ch: "p", bleed: [{ at: "28% 98%", r: 0.55 }, { at: "8% 42%", r: 0.32 }] },
+    { ch: "a" },
+    { ch: "b", bleed: [{ at: "34% 4%", r: 0.34 }] },
+    { ch: "l" },
+    { ch: "o", bleed: [{ at: "96% 52%", r: 0.4 }] },
+  ],
+  [
+    { ch: "a" },
+    { ch: "r", bleed: [{ at: "86% 30%", r: 0.26 }] },
+    { ch: "e" },
+    { ch: "n" },
+    { ch: "a" },
+    { ch: "s", bleed: [{ at: "94% 40%", r: 0.5 }] },
+  ],
 ]
 
-function HoverWord({ w, delay }: { w: Word; delay: number }) {
-  const [on, setOn] = useState(false)
-  const media = w.img && (
-    <span data-cursor-skip className={`home-media ${w.shape} ${on ? "is-on" : ""}`}>
-      <img src={w.img} alt="" loading="lazy" />
-    </span>
-  )
-  return (
-    <span className="flex items-center gap-[2vw]" onMouseEnter={() => setOn(true)} onMouseLeave={() => setOn(false)}>
-      {w.side === "l" && media}
-      <span className="block overflow-hidden pt-[0.1em] pb-[0.04em]">
-        <span className={`home-word q block cursor-default ${w.cls ?? ""}`} style={{ transitionDelay: `${delay}s` }}>
-          {w.text}
-        </span>
-      </span>
-      {w.side === "r" && media}
-    </span>
-  )
+const PAD = 0.22 // em of room around each glyph so the blur can spread before the mask edge
+const g = (b: Bleed, stops: string) => `radial-gradient(circle ${b.r}em at ${b.at}, ${stops})`
+
+// Progressive blur: sharp ink fades out toward the spot while two blurred copies fade in
+function layers(bleed: Bleed[]) {
+  const sharp = bleed.map((b) => g(b, "transparent 0%, transparent 18%, #000 100%")).join(",")
+  const mid = bleed.map((b) => g(b, "transparent 0%, #000 30%, #000 45%, transparent 100%")).join(",")
+  const far = bleed.map((b) => g(b, "#000 0%, #000 22%, transparent 70%")).join(",")
+  return [
+    { mask: sharp, filter: "url(#worn)", composite: true },
+    { mask: mid, filter: "blur(0.028em) url(#worn)" },
+    { mask: far, filter: "blur(0.075em) url(#worn)" },
+  ]
 }
 
-// Letters grow near the cursor, like a magnifier sliding over the sign
-function Magnify({ text }: { text: string }) {
-  const refs = useRef<(HTMLSpanElement | null)[]>([])
-  const move = (e: React.MouseEvent) => {
-    refs.current.forEach((el) => {
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const d = Math.abs(e.clientX - (r.left + r.width / 2))
-      const k = Math.max(0, 1 - d / (r.width * 2.2))
-      el.style.transform = `scale(${1 + k * k * 0.32})`
-    })
+function Glyph({ l }: { l: Letter }) {
+  const box: React.CSSProperties = { padding: `${PAD}em`, margin: `-${PAD}em -${PAD + 0.05}em -${PAD}em -${PAD}em` }
+  if (!l.bleed) {
+    return <span className="inline-block" style={{ ...box, filter: "url(#worn)" }}>{l.ch}</span>
   }
-  const leave = () => refs.current.forEach((el) => el && (el.style.transform = ""))
   return (
-    <span onMouseMove={move} onMouseLeave={leave} className="inline-flex" aria-label={text}>
-      {text.split("").map((ch, i) => (
+    <span className="inline-grid" style={box}>
+      {layers(l.bleed).map((ly, i) => (
         <span
           key={i}
-          ref={(el) => {
-            refs.current[i] = el
+          className="col-start-1 row-start-1"
+          style={{
+            padding: `${PAD}em`,
+            margin: `-${PAD}em`,
+            filter: ly.filter,
+            maskImage: ly.mask,
+            WebkitMaskImage: ly.mask,
+            ...(ly.composite ? { maskComposite: "intersect", WebkitMaskComposite: "source-in" } : {}),
           }}
-          aria-hidden="true"
-          className="inline-block origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
         >
-          {ch}
+          {l.ch}
         </span>
       ))}
     </span>
@@ -68,86 +67,60 @@ function Magnify({ text }: { text: string }) {
 
 export default function Home() {
   const { t } = useLang()
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setReady(true))
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("is-in")),
-      { threshold: 0.4 },
-    )
-    document.querySelectorAll(".q-line").forEach((el) => io.observe(el))
-    return () => {
-      cancelAnimationFrame(id)
-      io.disconnect()
-    }
-  }, [])
 
   return (
-    <div className={`home font-mono text-[#d8d5ce] ${ready ? "is-ready" : ""}`}>
-      <section className="pb-40">
-        {/* Name: same type and left/right rhythm as the quote */}
-        <div className="flex min-h-[calc(100vh-6rem)] flex-col justify-center">
-          <p className="flex flex-col text-[15vw] uppercase leading-[0.9] tracking-[0.06em] text-[#f0ede6] md:text-[11vw]">
-            <span className="block -mx-[0.25em] -mt-[0.35em] overflow-hidden px-[0.25em] pt-[0.45em]">
-              <span className="home-word block"><Magnify text="Pablo" /></span>
-            </span>
-            <span className="block self-end -mx-[0.25em] -mt-[0.35em] overflow-hidden px-[0.25em] pt-[0.45em]">
-              <span className="home-word block" style={{ transitionDelay: ".12s" }}>
-                <Magnify text="Arenas" /><span className="text-[#8f1018]">.</span>
-              </span>
-            </span>
-          </p>
-          <div className="home-fade mt-10 flex items-center gap-4 text-xs uppercase tracking-[0.4em] text-[#828079]">
-            <span className="h-px w-12 bg-[#8f1018]" />
-            {t.homeTag}
-          </div>
-        </div>
+    <section className="flex flex-1 flex-col items-center justify-center px-6 py-24">
+      {/* Grain + rough edges, applied to the name */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <filter id="worn" x="-10%" y="-30%" width="120%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough" />
+          <feGaussianBlur in="rough" stdDeviation="0.5" result="soft" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.89  0 0 0 0 0.88  0 0 0 0 0.85  -2.2 0 0 0 0.82" result="speck" />
+          <feComposite in="speck" in2="soft" operator="in" result="grain" />
+          <feMerge>
+            <feMergeNode in="soft" />
+            <feMergeNode in="grain" />
+          </feMerge>
+        </filter>
+      </svg>
 
-        {/* Quote */}
-        <h1 className="mt-24 flex flex-col gap-[1.2vw] text-[11vw] uppercase leading-[0.95] tracking-[0.06em] md:mt-40 md:text-[7.5vw]">
-          {LINES.map((l, i) => (
-            <span key={i} className={`q-line flex ${l.end ? "justify-end" : ""}`}>
-              <HoverWord w={{ ...l.word, text: t.quote[i] }} delay={i * 0.1} />
+      <h1
+        aria-label="Pablo Arenas"
+        className="reveal grid select-none text-center font-sans text-[22vw] font-extrabold lowercase leading-[0.92] tracking-normal text-[#1c1c1c] md:text-[12.5vw] xl:text-[11vw]"
+        style={{ "--d": "0s" } as React.CSSProperties}
+      >
+        <span aria-hidden="true" className="flex flex-wrap justify-center gap-x-[0.24em]">
+          {WORDS.map((w, i) => (
+            <span key={i} className="inline-flex">
+              {w.map((l, j) => (
+                <Glyph key={j} l={l} />
+              ))}
             </span>
           ))}
-        </h1>
+        </span>
+      </h1>
 
-        <div className="mt-16 flex items-center justify-end gap-4 text-xs uppercase tracking-[0.4em] text-[#828079]">
-          Massimo Vignelli, 2010
-          <span className="h-px w-12 bg-[#8f1018]" />
-        </div>
-      </section>
+      <nav
+        aria-label="Principal"
+        className="home-nav reveal mt-[7vh] flex items-center gap-12 font-sans text-[13px] font-light text-[#141414] md:gap-16"
+        style={{ "--d": ".55s" } as React.CSSProperties}
+      >
+        {[
+          { label: t.projects, to: "/work" },
+          { label: t.about, to: "/ethos" },
+        ].map((item) => (
+          <Link key={item.to} to={item.to} className="home-link py-2 uppercase tracking-[0.24em]">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       <style>{`
-        .home-word { transform: translateY(110%); transition: transform 1.2s cubic-bezier(0.19,1,0.22,1); }
-        .is-ready .home-word:not(.q) , .q-line.is-in .home-word { transform: none; }
-        .home-fade { opacity: 0; transition: opacity 1.2s ease .8s; }
-        .is-ready .home-fade { opacity: 1; }
-        .home-media {
-          position: relative; display: block; height: 0.8em; width: 0; overflow: hidden; opacity: 0;
-          filter: grayscale(1) contrast(1.15) brightness(0.85);
-          transition: width .9s cubic-bezier(.77,0,.175,1), clip-path .9s cubic-bezier(.77,0,.175,1), opacity .5s ease, transform .9s cubic-bezier(.19,1,.22,1);
-        }
-        .home-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: home-drift 9s ease-in-out infinite alternate; }
-        .home-media.is-on { opacity: 1; }
-        .shape-circle { clip-path: circle(0% at 50% 50%); }
-        .shape-circle.is-on { width: .8em; clip-path: circle(50% at 50% 50%); }
-        .shape-arch { clip-path: inset(100% 0 0 0 round 999px 999px 0 0); }
-        .shape-arch.is-on { width: 1.1em; clip-path: inset(0 0 0 0 round 999px 999px 0 0); }
-        .shape-tall { clip-path: inset(0 0 100% 0); transform: rotate(-6deg); }
-        .shape-tall.is-on { width: .6em; clip-path: inset(0 0 0 0); transform: rotate(0); }
-        .shape-diamond { clip-path: polygon(50% 50%,50% 50%,50% 50%,50% 50%); }
-        .shape-diamond.is-on { width: .8em; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
-        .shape-square { clip-path: inset(50% 50% 50% 50%); transform: rotate(45deg); }
-        .shape-square.is-on { width: .8em; clip-path: inset(0); transform: rotate(0); }
-        .shape-wide { clip-path: inset(0 100% 0 0); }
-        .shape-wide.is-on { width: 2.2em; clip-path: inset(0 0 0 0); }
-        @keyframes home-drift { 0% { transform: scale(1.1); } 100% { transform: scale(1.35) translate(-4%,3%); } }
-        .home-outline { color: transparent; -webkit-text-stroke: 1px #d8d5ce; transition: -webkit-text-stroke-color .5s; }
-        .home-outline:hover { -webkit-text-stroke-color: #8f1018; }
-        @media (prefers-reduced-motion: reduce) { .home-word, .home-fade, .home-media { transition: none; } .home-media img { animation: none; } }
+        /* Hover: the other option fades out of focus, the chosen one stays in ink */
+        .home-link { transition: color .7s ease, filter .7s ease, opacity .7s ease; }
+        .home-nav:has(.home-link:hover) .home-link:not(:hover) { color: #8c8c8c; filter: blur(1.5px); opacity: .55; }
       `}</style>
-    </div>
+    </section>
   )
 }
