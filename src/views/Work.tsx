@@ -8,7 +8,7 @@ export default function Work() {
   const { lang } = useLang()
 
   return (
-    <div data-no-reveal className="relative left-1/2 -mt-24 w-screen -translate-x-1/2">
+    <div data-no-reveal className="relative left-1/2 w-screen -translate-x-1/2">
       <ProjectsSection
         projects={getCases(lang)}
         onSelectProject={(project) => navigate(`/work/${project.id}`)}

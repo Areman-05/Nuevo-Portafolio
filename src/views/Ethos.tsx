@@ -150,7 +150,7 @@ function useInView<T extends HTMLElement>(threshold = 0.2) {
 function Title({ children }: { children: React.ReactNode }) {
   const [ref, on] = useInView<HTMLHeadingElement>()
   return (
-    <h2 ref={ref} className="overflow-hidden pt-[0.1em] text-[9vw] uppercase leading-[0.95] tracking-[0.06em] text-[#f0ede6] md:text-[5vw]">
+    <h2 ref={ref} className="overflow-hidden pt-[0.1em] text-[9vw] uppercase leading-[0.95] tracking-[0.06em] text-[#141414] md:text-[5vw]">
       <span className="block transition-transform duration-[1.2s] ease-[cubic-bezier(0.19,1,0.22,1)]" style={{ transform: on ? "none" : "translateY(110%)" }}>
         {children}
       </span>
@@ -170,7 +170,7 @@ function Principles({ items }: { items: Copy["principles"] }) {
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               className={`block w-full py-4 text-left text-2xl uppercase leading-tight tracking-[0.04em] transition-all duration-500 md:text-4xl ${
-                active === i ? "translate-x-3 text-[#f0ede6]" : "text-[#f0ede6]/20"
+                active === i ? "translate-x-3 text-[#141414]" : "text-[#141414]/25"
               }`}
             >
               {active === i && <span className="mr-4 text-[#c8323a]">→</span>}
@@ -183,7 +183,7 @@ function Principles({ items }: { items: Copy["principles"] }) {
         {items.map((p, i) => (
           <p
             key={p.t}
-            className="absolute inset-0 text-lg leading-relaxed text-[#828079] transition-all duration-700"
+            className="absolute inset-0 text-lg leading-relaxed text-[#8c8c8c] transition-all duration-700"
             style={{ opacity: active === i ? 1 : 0, transform: active === i ? "none" : "translateY(12px)" }}
           >
             {p.d}
@@ -213,23 +213,23 @@ function Path({ items, kinds }: { items: Copy["path"]; kinds: Copy["kinds"] }) {
                 {p.years}
               </span>
               <span className="col-span-12 md:col-span-7">
-                <span className={`block text-xl uppercase leading-tight tracking-[0.04em] transition-colors duration-500 md:text-3xl ${on ? "text-[#f0ede6]" : "text-[#f0ede6]/40"}`}>
+                <span className={`block text-xl uppercase leading-tight tracking-[0.04em] transition-colors duration-500 md:text-3xl ${on ? "text-[#141414]" : "text-[#8c8c8c]"}`}>
                   {p.title}
                 </span>
-                <span className="mt-2 block text-sm text-[#828079]">{p.place}</span>
+                <span className="mt-2 block text-sm text-[#8c8c8c]">{p.place}</span>
               </span>
-              <span className="col-span-12 text-xs uppercase tracking-[0.12em] text-[#56544e] md:col-span-2 md:text-right">
+              <span className="col-span-12 text-xs uppercase tracking-[0.12em] text-[#8c8c8c] md:col-span-2 md:text-right">
                 {kinds[p.kind]}
               </span>
             </button>
             <div className="grid transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ gridTemplateRows: on ? "1fr" : "0fr" }}>
               <div className="overflow-hidden">
-                <p className="grid-cols-12 pb-10 text-base leading-relaxed text-[#828079] md:grid md:gap-4">
+                <p className="grid-cols-12 pb-10 text-base leading-relaxed text-[#8c8c8c] md:grid md:gap-4">
                   <span className="md:col-span-6 md:col-start-4">{p.desc}</span>
                 </p>
               </div>
             </div>
-            <span className="block h-px bg-[#f0ede6]/10">
+            <span className="block h-px bg-[#141414]/10">
               <span className="block h-px bg-[#c8323a] transition-transform duration-700 origin-left" style={{ transform: on ? "scaleX(1)" : "scaleX(0)" }} />
             </span>
           </li>
@@ -252,7 +252,7 @@ function Stack({ copy }: { copy: Copy }) {
             role="tab"
             aria-selected={cat === k}
             onClick={() => setCat(k)}
-            className={`relative py-2 transition-colors duration-500 ${cat === k ? "text-[#f0ede6]" : "text-[#56544e] hover:text-[#d8d5ce]"}`}
+            className={`relative py-2 transition-colors duration-500 ${cat === k ? "text-[#141414]" : "text-[#8c8c8c] hover:text-[#3a3a3a]"}`}
           >
             {copy.cats[k]}
             <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left bg-[#c8323a] transition-transform duration-500" style={{ transform: cat === k ? "scaleX(1)" : "scaleX(0)" }} />
@@ -281,14 +281,14 @@ function Stack({ copy }: { copy: Copy }) {
                     className="size-10 transition-opacity duration-300"
                     style={{
                       opacity: lit ? 1 : 0.55,
-                      backgroundColor: lit ? "#c8323a" : "#d8d5ce",
+                      backgroundColor: lit ? "#c8323a" : "#141414",
                       WebkitMask: `url(${import.meta.env.BASE_URL}icons/${tool.icon}) center / contain no-repeat`,
                       mask: `url(${import.meta.env.BASE_URL}icons/${tool.icon}) center / contain no-repeat`,
                     }}
                   />
                 ) : tool.slug ? (
                   <img
-                    src={`https://cdn.simpleicons.org/${tool.slug}/${lit ? "c8323a" : "d8d5ce"}`}
+                    src={`https://cdn.simpleicons.org/${tool.slug}/${lit ? "c8323a" : "141414"}`}
                     alt=""
                     loading="lazy"
                     data-cursor-skip
@@ -296,12 +296,12 @@ function Stack({ copy }: { copy: Copy }) {
                     style={{ opacity: lit ? 1 : 0.55 }}
                   />
                 ) : (
-                  <span className={`flex size-10 items-center justify-center text-lg uppercase transition-colors duration-300 ${lit ? "text-[#c8323a]" : "text-[#d8d5ce]/55"}`}>
+                  <span className={`flex size-10 items-center justify-center text-lg uppercase transition-colors duration-300 ${lit ? "text-[#c8323a]" : "text-[#141414]/55"}`}>
                     {tool.name.split(" ").length > 1 ? tool.name.split(" ").map((w) => w[0]).join("") : tool.name.slice(0, 2)}
                   </span>
                 )}
               </span>
-              <span className={`text-xs uppercase tracking-[0.1em] transition-colors duration-500 ${lit ? "text-[#f0ede6]" : "text-[#56544e]"}`}>
+              <span className={`text-xs uppercase tracking-[0.1em] transition-colors duration-500 ${lit ? "text-[#141414]" : "text-[#8c8c8c]"}`}>
                 {tool.name}
               </span>
             </li>
@@ -370,13 +370,8 @@ function BlurPortrait() {
     img.src = PHOTO
     const cur = { x: 0.5, y: 0.5, h: 0 }
     let raf = 0
-    const dprCap = Math.min(devicePixelRatio || 1, 1.5)
     const draw = (now: number) => {
-      if (document.hidden) {
-        raf = requestAnimationFrame(draw)
-        return
-      }
-      const w = cv.clientWidth * dprCap, hh = cv.clientHeight * dprCap
+      const w = cv.clientWidth * devicePixelRatio, hh = cv.clientHeight * devicePixelRatio
       if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh) }
       const t = target.current
       cur.x += (t.x - cur.x) * 0.08
@@ -409,7 +404,7 @@ function BlurPortrait() {
       onMouseMove={move}
       onMouseEnter={(e) => { move(e); target.current.h = 1 }}
       onMouseLeave={() => (target.current.h = 0)}
-      className="block aspect-[993/1568] w-full cursor-crosshair filter grayscale mix-blend-lighten opacity-80"
+      className="block aspect-[993/1568] w-full cursor-crosshair filter grayscale opacity-90"
     />
   )
 }
@@ -424,11 +419,11 @@ export default function Ethos() {
   }, [])
 
   return (
-    <div className={`ethos font-mono text-[#d8d5ce] ${ready ? "is-ready" : ""}`}>
+    <div className={`ethos mx-auto max-w-7xl px-6 py-16 font-mono text-[#3a3a3a] md:px-12 ${ready ? "is-ready" : ""}`}>
       {/* Opening */}
       <section className="grid min-h-[calc(100vh-6rem)] grid-cols-1 items-center gap-16 py-16 md:grid-cols-12">
         <div className="md:col-span-7">
-          <h1 className="flex flex-col text-[13vw] uppercase leading-[0.95] tracking-[0.06em] text-[#f0ede6] md:text-[6.4vw]">
+          <h1 className="flex flex-col text-[13vw] uppercase leading-[0.95] tracking-[0.06em] text-[#141414] md:text-[6.4vw]">
             {c.h.map((line, i) => (
               <span key={i} className="-mb-[0.15em] block overflow-hidden pt-[0.1em] pb-[0.15em]">
                 <span
@@ -440,14 +435,14 @@ export default function Ethos() {
               </span>
             ))}
           </h1>
-          <div className="e-fade mt-14 flex max-w-xl flex-col gap-6 text-base leading-relaxed text-[#828079] md:text-lg">
+          <div className="e-fade mt-14 flex max-w-xl flex-col gap-6 text-base leading-relaxed text-[#8c8c8c] md:text-lg">
             {c.manifesto.map((m) => <p key={m}>{m}</p>)}
           </div>
           {/* CV: drop the file at public/cv-pablo-arenas.pdf */}
           <a
             href={`${import.meta.env.BASE_URL}cv-pablo-arenas.pdf`}
             download
-            className="e-fade group mt-12 inline-flex items-center gap-4 bg-[#f0ede6] px-8 py-5 text-sm uppercase tracking-[0.12em] text-[#060606] transition-colors duration-500 hover:bg-[#c8323a] hover:text-[#f0ede6]"
+            className="e-fade group mt-12 inline-flex items-center gap-4 bg-[#141414] px-8 py-5 text-sm uppercase tracking-[0.12em] text-[#e4e1da] transition-colors duration-500 hover:bg-[#c8323a] hover:text-[#e4e1da]"
           >
             {c.cv}
             <span className="inline-block transition-transform duration-500 group-hover:translate-y-1">↓</span>
@@ -471,14 +466,14 @@ export default function Ethos() {
       <section className="py-32 md:py-48">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <Title>{c.stackTitle}</Title>
-          <p className="text-lg text-[#828079]">{c.stackIntro}</p>
+          <p className="text-lg text-[#8c8c8c]">{c.stackIntro}</p>
         </div>
         <Stack copy={c} />
       </section>
 
       <section className="grid gap-10 pt-16 pb-40 md:grid-cols-12">
         <div className="md:col-span-5"><Title>{c.outsideTitle}</Title></div>
-        <p className="max-w-[44ch] text-xl leading-relaxed text-[#d8d5ce] md:col-span-6 md:col-start-7 md:self-end md:text-2xl">{c.outside}</p>
+        <p className="max-w-[44ch] text-xl leading-relaxed text-[#3a3a3a] md:col-span-6 md:col-start-7 md:self-end md:text-2xl">{c.outside}</p>
       </section>
 
       <style>{`
@@ -486,8 +481,8 @@ export default function Ethos() {
         .ethos.is-ready .e-line { transform: none; }
         .ethos .e-fade { opacity: 0; transition: opacity 1.2s ease .6s; }
         .ethos.is-ready .e-fade { opacity: 1; }
-        .e-outline { color: transparent; -webkit-text-stroke: 1px #f0ede6; }
-        .path-outline { color: transparent; -webkit-text-stroke: 1px rgba(240,237,230,.35); }
+        .e-outline { color: transparent; -webkit-text-stroke: 1px #141414; }
+        .path-outline { color: transparent; -webkit-text-stroke: 1px rgba(20,20,20,.35); }
         @media (prefers-reduced-motion: reduce) { .ethos .e-line, .ethos .e-fade { transition: none; } }
       `}</style>
     </div>

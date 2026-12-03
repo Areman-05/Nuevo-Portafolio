@@ -51,7 +51,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
   }
 
   return (
-    <section ref={ref} className="relative font-mono text-[#f0ede6]" style={{ height: `${n * 90 + 100}vh` }}>
+    <section ref={ref} className="relative font-mono text-[#141414]" style={{ height: `${n * 90 + 100}vh` }}>
       <div className="sticky top-0 flex h-screen items-center overflow-hidden">
         {/* Tick ruler */}
         <nav aria-label={t.work} className="absolute top-1/2 left-5 z-30 -translate-y-1/2 lg:left-10">
@@ -72,7 +72,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
                     className={`block h-px transition-all duration-300 ${major ? "cursor-pointer" : "pointer-events-none"}`}
                     style={{
                       width: here ? 16 : major ? 10 : dist < 3 ? 6 : 3,
-                      background: here ? "#f0ede6" : `rgba(240,237,230,${major ? 0.6 : dist < 3 ? 0.4 : 0.18})`,
+                      background: here ? "#141414" : `rgba(20,20,20,${major ? 0.55 : dist < 3 ? 0.35 : 0.16})`,
                     }}
                   />
                 </li>
@@ -87,7 +87,7 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
             data-cursor={projects[active].ready ? t.cursorOpen : t.cursorSoon}
             data-open={projects[active].ready || undefined}
             onClick={open}
-            className="relative mt-[22vh] aspect-[16/10] max-h-[68vh] overflow-hidden bg-[#0b0b0b] md:mt-[6vh] md:ml-[30%]"
+            className="relative mt-[22vh] aspect-[16/10] max-h-[68vh] overflow-hidden bg-[#d8d4cc] md:mt-[6vh] md:ml-[30%]"
           >
             {projects.map((p, i) => (
               <div key={p.id} className="gal-img absolute inset-0" data-state={state(i)}>
@@ -102,18 +102,18 @@ export default function ProjectsSection({ projects, onSelectProject }: ProjectsS
 
           {/* Text: label, two-line title, one small line */}
           <div className="pointer-events-none absolute top-0 right-6 left-16 z-10 md:right-auto md:left-28 lg:left-40">
-            <span className="block text-[11px] uppercase tracking-[0.2em] text-[#f0ede6]">{t.work}</span>
+            <span className="block text-[11px] uppercase tracking-[0.2em] text-[#141414]">{t.work}</span>
             <div className="relative mt-5">
               {projects.map((p, i) => (
                 <div key={p.id} className={`gal-txt ${i === 0 ? "relative" : "absolute inset-x-0 top-0"}`} data-state={state(i)}>
-                  <h2 className="max-w-[16ch] overflow-hidden pt-[0.08em] text-[9vw] uppercase leading-[1.02] tracking-[0.02em] text-[#f0ede6] md:text-[3.6vw]">
+                  <h2 className="max-w-[16ch] overflow-hidden pt-[0.08em] text-[9vw] uppercase leading-[1.02] tracking-[0.02em] text-[#141414] md:text-[3.6vw]">
                     <span className="gal-line block">
                       {p.title}
                       <span className="mx-[0.3em] inline-block translate-y-[-0.12em] align-middle text-[0.4em]">▸</span>
                       {p.kicker ?? (p.ready ? "" : p.outcome)}
                     </span>
                   </h2>
-                  <span className="gal-meta mt-5 block text-[11px] font-medium uppercase tracking-[0.3em] text-[#f0ede6]/45">
+                  <span className="gal-meta mt-5 block text-[11px] font-medium uppercase tracking-[0.3em] text-[#8c8c8c]">
                     {p.discipline}
                   </span>
                 </div>
