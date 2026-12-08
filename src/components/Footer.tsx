@@ -21,25 +21,36 @@ export default function Footer() {
   const link = "transition-colors duration-500 hover:text-[#141414]"
 
   return (
-    <footer id="contact" className="px-[8vw] pt-10 pb-8 font-sans text-[11px] font-light lowercase tracking-[0.3em] text-[#8c8c8c]">
-      <div className="grid grid-cols-1 gap-y-4 md:flex md:items-baseline md:justify-between">
-        <span className="text-[#141414]">pablo arenas © 2026</span>
+    <footer
+      id="contact"
+      className="px-[8vw] pt-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] font-sans text-[11px] font-light lowercase tracking-[0.3em] text-[#8c8c8c] md:pt-10 md:pb-8"
+    >
+      {/* Mobile: stacked blocks with air. Desktop: one horizon line. */}
+      <div className="flex flex-col gap-10 md:flex-row md:items-baseline md:justify-between md:gap-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:gap-10">
+          <span className="text-[#141414]">pablo arenas © 2026</span>
+          <span>
+            barcelona
+            <span className="ml-[1.2em] tabular-nums tracking-[0.18em] text-[#141414]">{time}</span>
+          </span>
+        </div>
 
-        <span>
-          barcelona<span className="ml-[1.2em] tabular-nums tracking-[0.18em] text-[#141414]">{time}</span>
-        </span>
-
-        <ul className="flex flex-wrap gap-x-[1.8em] gap-y-2">
+        <ul className="flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:gap-x-[1.8em] sm:gap-y-2">
           {LINKS.map((l) => (
             <li key={l.label}>
-              <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={link}>
+              <a
+                href={l.href}
+                target={l.href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className={`inline-block py-0.5 tracking-[0.22em] md:tracking-[inherit] ${link}`}
+              >
                 {l.icon === "mail" ? t.mail : l.label}
               </a>
             </li>
           ))}
         </ul>
 
-        <div role="group" aria-label="Idioma" className="flex gap-[1.4em]">
+        <div role="group" aria-label="Idioma" className="flex gap-[1.6em]">
           {LANGS.map((l) => (
             <button
               key={l.code}
