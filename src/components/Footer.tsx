@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { LANGS, useLang } from "../i18n"
-import { Icon, LINKS } from "./Social"
+import { LINKS } from "./Social"
 
 function useBarcelonaTime() {
   const fmt = () =>
@@ -13,53 +13,44 @@ function useBarcelonaTime() {
   return t
 }
 
-// Two tones only: ink (#141414) for primary info, grey (#8c8c8c) for secondary
+// Same voice as the home: small tracked lowercase on white, no rules, no icons.
+// Ink (#141414) for what matters, grey (#8c8c8c) for the rest.
 export default function Footer() {
-  const { lang, setLang } = useLang()
+  const { lang, setLang, t } = useLang()
   const time = useBarcelonaTime()
+  const link = "transition-colors duration-500 hover:text-[#141414]"
 
   return (
-    <footer id="contact" className="font-sans text-[#141414]">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-y-6 border-t border-black/[0.07] px-6 py-7 md:grid-cols-12 md:px-12">
-        <div className="col-span-2 flex items-baseline gap-6 md:col-span-4">
-          <span className="text-[13px] font-normal uppercase tracking-[0.16em]">Pablo Arenas</span>
-          <span className="text-[12px] font-light uppercase tracking-[0.16em] text-[#8c8c8c]">
-            Barcelona <span className="tabular-nums text-[#141414]">{time}</span>
-          </span>
-        </div>
+    <footer id="contact" className="px-[8vw] pt-10 pb-8 font-sans text-[11px] font-light lowercase tracking-[0.3em] text-[#8c8c8c]">
+      <div className="grid grid-cols-1 gap-y-4 md:flex md:items-baseline md:justify-between">
+        <span className="text-[#141414]">pablo arenas © 2026</span>
 
-        <ul className="col-span-2 flex items-center gap-1 md:col-span-4 md:justify-center">
+        <span>
+          barcelona<span className="ml-[1.2em] tabular-nums tracking-[0.18em] text-[#141414]">{time}</span>
+        </span>
+
+        <ul className="flex flex-wrap gap-x-[1.8em] gap-y-2">
           {LINKS.map((l) => (
             <li key={l.label}>
-              <a
-                href={l.href}
-                aria-label={l.label}
-                target={l.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="flex size-10 items-center justify-center text-[#8c8c8c] transition-colors duration-500 hover:text-[#141414]"
-              >
-                <Icon name={l.icon} className="size-[16px]" />
+              <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={link}>
+                {l.icon === "mail" ? t.mail : l.label}
               </a>
             </li>
           ))}
         </ul>
 
-        <div className="col-span-2 flex items-center md:col-span-4 md:justify-end">
-          <div role="group" aria-label="Idioma" className="flex items-center gap-1 text-[12px] font-light uppercase tracking-[0.16em]">
-            {LANGS.map((l, i) => (
-              <span key={l.code} className="flex items-center gap-1">
-                {i > 0 && <span className="text-black/15">/</span>}
-                <button
-                  type="button"
-                  aria-pressed={lang === l.code}
-                  onClick={() => setLang(l.code)}
-                  className={`px-1 py-2 transition-colors duration-500 ${lang === l.code ? "font-normal text-[#141414]" : "text-[#8c8c8c] hover:text-[#141414]"}`}
-                >
-                  {l.label}
-                </button>
-              </span>
-            ))}
-          </div>
+        <div role="group" aria-label="Idioma" className="flex gap-[1.4em]">
+          {LANGS.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              aria-pressed={lang === l.code}
+              onClick={() => setLang(l.code)}
+              className={`lowercase tracking-[inherit] ${lang === l.code ? "text-[#141414]" : link}`}
+            >
+              {l.label}
+            </button>
+          ))}
         </div>
       </div>
     </footer>

@@ -1,142 +1,121 @@
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { Link, useParams } from "react-router"
-import { CaseStudy, getCases } from "../data/cases"
+import { useParams } from "react-router"
+import { COVERS, CoverStyles } from "../components/Covers"
+import PageBar from "../components/PageBar"
+import { CaseStudy, getCases, Specimen } from "../data/cases"
 import { useLang } from "../i18n"
 
-// Accent styles borrowed from the home quote: *red*  ~outline~  ^grey^
-function Rich({ text }: { text?: string }) {
-  if (!text) return null
+const label = "font-sans text-[12px] font-light lowercase tracking-[0.32em]"
+const light = "font-sans font-light text-[#141414]"
+type Open = (src: string, alt: string) => void
+
+// **word** -> the few words that carry the idea, in ink
+function Rich({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(\*[^*]+\*|~[^~]+~|\^[^^]+\^)/).map((part, i) => {
-        const cls = { "*": "text-[#c8323a]", "~": "pd-outline", "^": "text-[#8c8c8c]" }[part[0]]
-        return cls && part.length > 2 ? (
-          <span key={i} className={cls}>{part.slice(1, -1)}</span>
+      {text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
+        part.startsWith("**") ? (
+          <strong key={i} className="font-normal text-[#141414]">
+            {part.slice(2, -2)}
+          </strong>
         ) : (
-          part
-        )
-      })}
+          <Fragment key={i}>{part}</Fragment>
+        ),
+      )}
     </>
   )
 }
 
-type Flow = NonNullable<CaseStudy["flow"]>
-
-// The user flow drawn as a metro map: red main line, grey branch, dashed shortcut
-function FlowDiagram({ flow }: { flow: Flow }) {
-  const { t } = useLang()
-  const ref = useRef<HTMLDivElement>(null)
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), io.disconnect()), { threshold: 0.35 })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
-  const X0 = 90, X1 = 880, Y = 230
-  const step = (X1 - X0) / (flow.main.length - 1)
-  const mx = (i: number) => X0 + i * step
-  const BY = 80
-  const bx = [mx(1) + 40, mx(2) + 60]
-  const SY = 380
-  const sx = [mx(2) + 40, X1]
-
-  return (
-    <div ref={ref} className={`flow mt-20 md:mt-28 ${on ? "is-on" : ""}`}>
-      <div className="-mx-6 overflow-x-auto px-6">
-        <svg viewBox="0 0 1000 460" className="mx-auto block w-full min-w-[720px] font-mono" role="img" aria-label={t.flowLabel}>
-          {/* branch: Journal */}
-          <path
-            className="flow-line flow-d1"
-            d={`M ${mx(0)} ${Y} C ${mx(0) + 70} ${Y}, ${mx(0) + 80} ${BY}, ${mx(0) + 170} ${BY} L ${bx[1]} ${BY}`}
-            fill="none" stroke="#141414" strokeOpacity=".3" strokeWidth="3" pathLength={1}
-          />
-          {/* shortcut: dashed, reachable from every station */}
-          <path className="flow-fade flow-d3" d={`M ${mx(0)} ${SY} L ${X1} ${SY}`} stroke="#141414" strokeOpacity=".3" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
-          {flow.main.slice(0, 4).map((_, i) => (
-            <line key={i} className="flow-fade flow-d3" x1={mx(i)} y1={Y + 16} x2={mx(i)} y2={SY - 10} stroke="#141414" strokeOpacity=".15" strokeDasharray="2 6" />
-          ))}
-          {/* main line */}
-          <path className="flow-line" d={`M ${X0} ${Y} L ${X1} ${Y}`} stroke="#c8323a" strokeWidth="6" strokeLinecap="round" pathLength={1} />
-
-          {/* main stations */}
-          {flow.main.map((st, i) => {
-            const last = i === flow.main.length - 1
-            return (
-              <g key={st.name} className="flow-st" style={{ transitionDelay: `${0.3 + i * 0.25}s` }}>
-                {last ? (
-                  <rect x={mx(i) - 13} y={Y - 13} width="26" height="26" fill="#c8323a" />
-                ) : (
-                  <circle cx={mx(i)} cy={Y} r={i === 0 ? 14 : 10} fill="#e4e1da" stroke="#141414" strokeWidth={i === 0 ? 4 : 3} />
-                )}
-                <text x={mx(i)} y={Y - 34} textAnchor="middle" fill="#141414" fontSize="17" letterSpacing="2">{st.name.toUpperCase()}</text>
-                <text x={mx(i)} y={Y + 44} textAnchor="middle" fill="#828079" fontSize="13">{st.q}</text>
-              </g>
-            )
-          })}
-
-          {/* branch stations */}
-          {flow.branch.map((st, i) => (
-            <g key={st.name} className="flow-st" style={{ transitionDelay: `${1.2 + i * 0.2}s` }}>
-              <circle cx={bx[i]} cy={BY} r="8" fill="#e4e1da" stroke="#141414" strokeOpacity=".6" strokeWidth="3" />
-              <text x={bx[i] + 20} y={BY - 14} fill="#d8d5ce" fontSize="15" letterSpacing="2">{st.name.toUpperCase()}</text>
-              <text x={bx[i] + 20} y={BY + 22} fill="#56544e" fontSize="12">{st.q}</text>
-            </g>
-          ))}
-
-          {/* shortcut stations */}
-          {flow.shortcut.map((st, i) => (
-            <g key={st.name} className="flow-st" style={{ transitionDelay: `${1.6 + i * 0.2}s` }}>
-              <rect x={sx[i] - 8} y={SY - 8} width="16" height="16" transform={`rotate(45 ${sx[i]} ${SY})`} fill="#e4e1da" stroke="#141414" strokeWidth="2" />
-              <text x={sx[i]} y={SY + 38} textAnchor="middle" fill="#d8d5ce" fontSize="15" letterSpacing="2">{st.name.toUpperCase()}</text>
-              <text x={sx[i]} y={SY + 58} textAnchor="middle" fill="#56544e" fontSize="12">{st.q}</text>
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      {/* legend */}
-      <div className="mt-12 flex flex-wrap gap-x-12 gap-y-4 text-xs uppercase tracking-[0.12em] text-[#8c8c8c]">
-        <span className="flex items-center gap-3"><span className="h-[4px] w-8 bg-[#c8323a]" /> {t.flowMain}</span>
-        <span className="flex items-center gap-3"><span className="h-[3px] w-8 bg-[#141414]/30" /> {t.flowRead}</span>
-        <span className="flex items-center gap-3"><span className="w-8 border-t-2 border-dotted border-[#141414]/35" /> {t.flowShortcut}</span>
-      </div>
-    </div>
-  )
-}
-
-function Shot({ src, caption, className = "", onOpen }: { src: string; caption?: string; className?: string; onOpen: (src: string, caption?: string) => void }) {
-  const { t } = useLang()
+// Image with a thin grey frame so its edge reads on white
+function Shot({ src, alt, ratio, onOpen }: { src: string; alt: string; ratio?: string; onOpen: Open }) {
   const [loaded, setLoaded] = useState(false)
   return (
-    <figure className={`pd-r ${className}`}>
-      <button
-        type="button"
-        data-cursor={t.cursorZoom}
-        onClick={() => onOpen(src, caption)}
-        className={`pd-shot block aspect-[16/10] w-full bg-[#d8d4cc] ${loaded ? "is-loaded" : ""}`}
-      >
-        <img
-          src={src}
-          alt={caption ?? ""}
-          decoding="async"
-          onLoad={() => setLoaded(true)}
-          ref={(el) => {
-            if (el?.complete && el.naturalWidth) setLoaded(true)
-          }}
-          className="block h-full w-full object-contain"
-        />
-      </button>
-      {caption && <figcaption className="mt-5 text-sm uppercase tracking-[0.12em] text-[#8c8c8c]">{caption}</figcaption>}
-    </figure>
+    <button
+      type="button"
+      onClick={() => onOpen(src, alt)}
+      aria-label={alt}
+      style={{ aspectRatio: ratio ?? "16 / 10" }}
+      className={`pd-shot block w-full cursor-zoom-in border border-black/[0.09] bg-[#f5f5f3] ${
+        loaded ? "is-loaded" : ""
+      }`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        decoding="async"
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth) setLoaded(true)
+        }}
+        className="block h-full w-full object-cover"
+      />
+    </button>
   )
 }
 
-function Lightbox({ src, caption, onClose }: { src: string; caption?: string; onClose: () => void }) {
-  const { t } = useLang()
+// Type and colour sheet: each sample on its own framed card, names in the site's label voice
+function SpecimenSheet({ s }: { s: Specimen }) {
+  const { lang } = useLang()
+  return (
+    <section className="pt-[14vh]">
+      <ul className="grid gap-x-8 gap-y-12 md:grid-cols-3">
+        {s.fonts.map((f) => (
+          <li key={f.family} className="pd-r">
+            <div className="flex aspect-[4/3] items-center justify-center border border-black/[0.09] px-6">
+              <span
+                className="whitespace-nowrap leading-none text-[#111]"
+                style={{
+                  fontFamily: f.css,
+                  fontWeight: f.weight,
+                  fontSize: f.size,
+                  letterSpacing: f.tracking,
+                }}
+              >
+                {f.sample}
+              </span>
+            </div>
+            <p
+              className={`mt-5 flex items-baseline justify-between gap-4 ${label}`}
+            >
+              <span className="text-[#141414]">{f.family}</span>
+              <span className="text-[#8c8c8c]">{f.role[lang]}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <ul className="mt-16 grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4">
+        {s.colors.map((c) => (
+          <li key={c.hex} className="pd-r">
+            <span
+              className="block aspect-[5/2] border border-black/[0.09]"
+              style={{ background: c.hex }}
+            />
+            <p
+              className={`mt-4 flex items-baseline justify-between gap-4 ${label}`}
+            >
+              <span className="text-[#141414]">{c.name[lang]}</span>
+              <span className="font-mono text-[11px] tracking-[0.06em] text-[#8c8c8c]">
+                {c.hex}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Lightbox({
+  src,
+  alt,
+  onClose,
+}: {
+  src: string
+  alt: string
+  onClose: () => void
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose()
     document.addEventListener("keydown", onKey)
@@ -150,162 +129,236 @@ function Lightbox({ src, caption, onClose }: { src: string; caption?: string; on
     <div
       role="dialog"
       aria-modal="true"
-      data-cursor={t.cursorClose}
       onClick={onClose}
-      className="lb fixed inset-0 z-[90] flex flex-col items-center justify-center gap-6 bg-[#141414]/92 p-4 backdrop-blur-sm md:p-12"
+      className="lb fixed inset-0 z-[90] flex cursor-zoom-out items-center justify-center bg-[#fdfdfd]/97 p-4 md:p-12"
     >
-      <img src={src} alt={caption ?? ""} className="lb-img max-h-[85vh] max-w-full object-contain shadow-2xl" />
-      {caption && <span className="lb-img text-lg uppercase tracking-[0.12em] text-[#141414]">{caption}</span>}
-      <style>{`
-        .lb { animation: lb-in .45s ease both; }
-        .lb-img { animation: lb-img .7s cubic-bezier(0.16,1,0.3,1) both; }
-        @keyframes lb-in { from { opacity: 0; } }
-        @keyframes lb-img { from { opacity: 0; transform: translateY(24px); } }
-      `}</style>
+      <img
+        src={src}
+        alt={alt}
+        className="lb-img max-h-[88vh] max-w-full border border-black/[0.09] object-contain"
+      />
     </div>,
     document.body,
+  )
+}
+
+// Live site + repo as plain, clearly underlined text links
+function Links({ c }: { c: CaseStudy }) {
+  const { t } = useLang()
+  return (
+    <div className="flex flex-wrap gap-x-12 gap-y-4">
+      {c.live && (
+        <a href={c.live} target="_blank" rel="noreferrer" className="pd-link">
+          {t.viewLive} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {c.repo && (
+        <a href={c.repo} target="_blank" rel="noreferrer" className="pd-link">
+          {t.viewCode} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
   )
 }
 
 export default function ProjectDetail() {
   const { id } = useParams()
   const ref = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState<{ src: string; caption?: string } | null>(null)
-  const openShot = (src: string, caption?: string) => setZoom({ src, caption })
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null)
+  const open: Open = (src, alt) => setZoom({ src, alt })
   const { lang, t } = useLang()
   const CASES = getCases(lang)
   const index = CASES.findIndex((c) => c.id === id)
   const c = CASES[index]
-  const next = CASES.find((x, i) => i > index && x.ready) ?? CASES.find((x) => x.ready && x.id !== id)
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    const els = ref.current?.querySelectorAll(".pd-r")
-    if (!els) return
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("pd-in")),
-      { threshold: 0.12 },
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [id])
+    // Reveal anything that has reached the viewport, including blocks skipped by a fast scroll
+    let raf = 0
+    const check = () => {
+      raf = 0
+      ref.current?.querySelectorAll(".pd-r:not(.pd-in)").forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.88) el.classList.add("pd-in")
+      })
+    }
+    const onScroll = () => (raf ||= requestAnimationFrame(check))
+    check()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [id, lang])
 
   if (!c) return null
+  const Cover = COVERS[c.id]
 
-  if (!c.ready || !c.story) {
+  if (!c.ready || !c.blocks) {
     return (
-      <div className="flex min-h-[80vh] flex-col justify-center font-mono">
-        <h1 className="text-[11vw] leading-[0.95] uppercase tracking-[0.02em] text-[#141414]/25 md:text-[6vw]">{c.title}</h1>
-        <Link to="/work" className="mt-10 text-sm text-[#8c8c8c] transition-colors hover:text-[#141414]">← {t.back}</Link>
+      <div className="flex flex-1 flex-col px-[8vw] pt-10 pb-20">
+        <PageBar to="/work" label={t.projects} sticky />
+        <div className="flex flex-1 flex-col justify-center py-24">
+          <p className={`${label} text-[#8c8c8c]`}>{t.inProgress}</p>
+          <h1
+            className={`${light} mt-6 text-[16vw] leading-[0.9] tracking-[-0.03em] lowercase md:text-[9vw]`}
+          >
+            {c.title}
+          </h1>
+          <div className="mt-12">
+            <Links c={c} />
+          </div>
+        </div>
+        <PdStyles />
       </div>
     )
   }
 
+  let side = 0
+
   return (
-    <div ref={ref} key={id} className="mx-auto max-w-[1180px] px-6 py-10 font-mono text-[#3a3a3a] md:px-12">
-      {/* Opening */}
-      <header className="flex min-h-[calc(100vh-6rem)] flex-col justify-center">
-        <h1 className="pd-r text-[18vw] leading-[0.9] uppercase tracking-[0.02em] text-[#141414] md:text-[12vw] lg:text-[160px]">
+    <div ref={ref} key={id} className="flex flex-col px-[8vw] pt-10 pb-24">
+      <PageBar to="/work" label={t.projects} sticky />
+
+      <header className="pt-[16vh]">
+        <p
+          className={`reveal ${label} text-[#8c8c8c]`}
+          style={{ "--d": ".1s" } as React.CSSProperties}
+        >
+          {c.kicker}
+        </p>
+        <h1
+          className={`reveal ${light} mt-6 text-[17vw] leading-[0.9] tracking-[-0.035em] lowercase md:text-[9vw]`}
+          style={{ "--d": ".2s" } as React.CSSProperties}
+        >
           {c.title}
         </h1>
-        <p className="pd-r mt-10 max-w-[22ch] text-2xl leading-snug text-[#141414] md:text-4xl"><Rich text={c.outcome} /></p>
-        <p className="pd-r mt-8 max-w-[52ch] text-base leading-relaxed text-[#8c8c8c]">{c.intro}</p>
-        {(c.live || c.repo) && (
-          <div className="pd-r mt-12 flex flex-wrap items-center gap-x-10 gap-y-6">
-            {c.live && (
-              <a
-                href={c.live}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex items-center gap-4 bg-[#141414] px-7 py-4 text-sm uppercase tracking-[0.12em] text-[#e4e1da] transition-colors duration-500 hover:bg-[#c8323a] hover:text-[#e4e1da]"
-              >
-                {t.viewLive}
-                <span className="inline-block transition-transform duration-500 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]">↗</span>
-              </a>
-            )}
-            {c.repo && (
-              <a href={c.repo} target="_blank" rel="noreferrer" className="pd-link w-fit text-sm uppercase tracking-[0.12em] text-[#141414]">
-                {t.viewCode} <span>↗</span>
-              </a>
-            )}
+        <div
+          className="reveal mt-10 grid gap-y-10 md:grid-cols-12 md:gap-x-8"
+          style={{ "--d": ".35s" } as React.CSSProperties}
+        >
+          <p className="max-w-[40ch] font-sans text-[18px] font-light leading-[1.55] text-[#5a5a5a] md:col-span-6 md:text-[20px]">
+            {c.outcome}
+          </p>
+          <div className="flex flex-col gap-8 md:col-span-5 md:col-start-8 md:items-end md:pt-1.5 md:text-right">
+            <ul className={`${label} flex flex-col gap-2.5 text-[#8c8c8c]`}>
+              {c.facts?.map((f) => <li key={f}>{f}</li>)}
+            </ul>
+            <Links c={c} />
           </div>
-        )}
+        </div>
       </header>
 
-      <Shot src={c.image} onOpen={openShot} />
+      <div
+        className="reveal mt-[12vh] aspect-video w-full overflow-hidden"
+        style={{ "--d": ".5s" } as React.CSSProperties}
+      >
+        {Cover ? (
+          <Cover />
+        ) : (
+          <img
+            src={c.image}
+            alt=""
+            className="h-full w-full border border-black/[0.09] object-cover"
+          />
+        )}
+      </div>
 
-      {/* Story: one idea per block, then its images */}
-      {c.story.map((s) => (
-        <section key={s.heading} className="pt-40 md:pt-56">
-          <div className="grid gap-10 md:grid-cols-12">
-            <h2 className="pd-r text-3xl leading-[1.1] uppercase tracking-[0.02em] text-[#141414] md:col-span-6 md:text-5xl">
-              <Rich text={s.heading} />
-            </h2>
-            <div className="md:col-span-5 md:col-start-8 md:pt-2">
-              {s.body && <p className="pd-r text-base leading-relaxed text-[#8c8c8c] md:text-lg">{s.body}</p>}
-              {s.list && (
-                <ul className="flex flex-col gap-6">
-                  {s.list.map((l) => (
-                    <li key={l.t} className="pd-r">
-                      <span className="block text-[#141414] md:text-lg">{l.t}</span>
-                      <span className="mt-1 block leading-relaxed text-[#8c8c8c]">{l.d}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+      {/* Spreads: image on one side, a short text on the other, alternating */}
+      {c.blocks.map((b, i) => {
+        const flip = b.img !== undefined && side++ % 2 === 1
+        const text = (
+          <div
+            className={`pd-r ${
+              b.img === undefined
+                ? "md:col-span-6 md:col-start-4"
+                : flip
+                  ? "md:col-span-5 md:col-start-1 md:row-start-1 lg:col-span-4"
+                  : "md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9"
+            }`}
+          >
+            <p className={`${label} text-[#8c8c8c]`}>{b.label[lang]}</p>
+            <div className="mt-7 flex flex-col gap-5">
+              {b.body.map((p, j) => (
+                <p
+                  key={j}
+                  className="pd-prose font-sans text-[15px] font-light leading-[1.85] text-[#666] md:text-[15.5px]"
+                >
+                  <Rich text={p[lang]} />
+                </p>
+              ))}
             </div>
+            {b.links && (
+              <div className="mt-10">
+                <Links c={c} />
+              </div>
+            )}
           </div>
+        )
+        return (
+          <Fragment key={`${lang}-${i}`}>
+            <section className="grid items-center gap-y-10 pt-[20vh] md:grid-cols-12 md:gap-x-8">
+              {b.img !== undefined && (
+                <div
+                  className={`pd-r md:col-span-7 ${
+                    flip ? "md:col-start-6 md:row-start-1" : "md:col-start-1"
+                  }`}
+                >
+                  <Shot
+                    src={c.images[b.img]}
+                    alt={b.label[lang]}
+                    ratio={c.ratio}
+                    onOpen={open}
+                  />
+                </div>
+              )}
+              {text}
+            </section>
+            {b.specimen && <SpecimenSheet s={b.specimen} />}
+          </Fragment>
+        )
+      })}
 
-          {s.flow && c.flow && <FlowDiagram flow={c.flow} />}
 
-          {s.images.length > 0 && <div className={`mt-20 grid gap-6 md:mt-28 ${s.images.length > 1 ? "md:grid-cols-2 md:items-start" : ""}`}>
-            {s.images.map((n, i) => (
-              <Shot key={n} src={c.images[n]} caption={c.captions?.[n]} onOpen={openShot} className={s.images.length > 1 && i === 1 ? "md:mt-32" : ""} />
-            ))}
-          </div>}
-        </section>
-      ))}
-
-      {/* Closing */}
-      <section className="flex min-h-[70vh] items-center py-40">
-        <p className="pd-r max-w-[20ch] text-3xl leading-[1.15] uppercase tracking-[0.02em] text-[#141414] md:text-6xl">
-          <Rich text={c.closing} />
-        </p>
-      </section>
-
-      {next && (
-        <Link to={`/work/${next.id}`} className="group block pb-40">
-          <span className="block text-[14vw] leading-[0.9] uppercase tracking-[0.02em] text-[#141414]/25 transition-colors duration-700 group-hover:text-[#141414] md:text-[8vw]">
-            {next.title} <span className="inline-block text-[0.5em] transition-transform duration-500 group-hover:translate-x-4">→</span>
-          </span>
-        </Link>
+      {zoom && (
+        <Lightbox src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />
       )}
-
-      {zoom && <Lightbox src={zoom.src} caption={zoom.caption} onClose={() => setZoom(null)} />}
-
-      <style>{`
-        .pd-link { position: relative; display: inline-block; }
-        .pd-link span { display: inline-block; transition: transform .5s cubic-bezier(0.16,1,0.3,1); }
-        .pd-link::after { content: ""; position: absolute; left: 0; bottom: -6px; height: 1px; width: 100%; background: #c8323a; transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(0.16,1,0.3,1); }
-        .pd-link:hover span { transform: translate(3px,-3px); }
-        .pd-link:hover::after { transform: scaleX(1); }
-        .flow-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s cubic-bezier(0.65,0,0.35,1); }
-        .flow-d1 { transition-delay: .9s; }
-        .flow.is-on .flow-line { stroke-dashoffset: 0; }
-        .flow-fade, .flow-st { opacity: 0; transition: opacity .8s ease, transform .8s cubic-bezier(0.16,1,0.3,1); }
-        .flow-st { transform: translateY(8px); }
-        .flow-d3 { transition-delay: 1.5s; }
-        .flow.is-on .flow-fade, .flow.is-on .flow-st { opacity: 1; transform: none; }
-        .pd-outline { color: transparent; -webkit-text-stroke: 1px #141414; }
-        .pd-r { opacity: 0; transform: translateY(40px); transition: opacity 1.1s ease, transform 1.3s cubic-bezier(0.16,1,0.3,1); }
-        .pd-r.pd-in { opacity: 1; transform: none; }
-        .pd-shot { overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); clip-path: inset(10% 0 0 0); transition: clip-path 1.4s cubic-bezier(0.77,0,0.175,1); }
-        .pd-in .pd-shot.is-loaded { clip-path: inset(0); }
-        .pd-shot img { opacity: 0; transition: opacity .9s ease .15s; }
-        .pd-in .pd-shot.is-loaded img { opacity: 1; }
-        .pd-in .pd-shot.is-loaded:hover img { opacity: .9; }
-        @media (prefers-reduced-motion: reduce) { .pd-r, .pd-shot, .pd-shot img { transition: none; opacity: 1; transform: none; clip-path: none; } .lb, .lb-img { animation: none; } }
-      `}</style>
+      <CoverStyles />
+      <PdStyles />
     </div>
+  )
+}
+
+function PdStyles() {
+  return (
+    <style>{`
+      .pd-prose { text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+      /* Text link: always underlined so it reads as a link; the arrow nudges out on hover */
+      .pd-link {
+        font-family: var(--font-sans); font-weight: 400; font-size: 14px; letter-spacing: .2em; text-transform: lowercase; color: #141414;
+        padding-bottom: 6px; background: linear-gradient(#141414, #141414) 0 100% / 100% 1px no-repeat;
+        transition: background-size .7s cubic-bezier(.65,0,.35,1);
+      }
+      .pd-link span { display: inline-block; margin-left: .2em; transition: transform .5s cubic-bezier(.16,1,.3,1); }
+      .pd-link:hover { background-size: 35% 1px; }
+      .pd-link:hover span { transform: translate(3px,-3px); }
+
+      .pd-r { opacity: 0; transform: translateY(24px); transition: opacity 1.1s ease, transform 1.3s cubic-bezier(0.16,1,0.3,1); }
+      .pd-r.pd-in { opacity: 1; transform: none; }
+      .pd-shot { overflow: hidden; }
+      .pd-shot img { opacity: 0; transition: opacity .9s ease .1s, transform 1.4s cubic-bezier(.16,1,.3,1); }
+      .pd-shot.is-loaded img { opacity: 1; }
+      .pd-shot.is-loaded:hover img { transform: scale(1.015); }
+
+      .lb { animation: lb-in .45s ease both; }
+      .lb-img { animation: lb-img .7s cubic-bezier(0.16,1,0.3,1) both; }
+      @keyframes lb-in { from { opacity: 0; } }
+      @keyframes lb-img { from { opacity: 0; transform: translateY(16px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .pd-r, .pd-shot img { transition: none; opacity: 1; transform: none; }
+        .lb, .lb-img { animation: none; }
+      }
+    `}</style>
   )
 }

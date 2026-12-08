@@ -1,8 +1,8 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 import Layout from "./components/Layout"
 import Home from "./views/Home"
 import Work from "./views/Work"
-import Ethos from "./views/Ethos"
+import About from "./views/About"
 import ProjectDetail from "./views/ProjectDetail"
 
 export const router = createBrowserRouter(
@@ -14,7 +14,8 @@ export const router = createBrowserRouter(
         { index: true, Component: Home },
         { path: "work", Component: Work },
         { path: "work/:id", Component: ProjectDetail },
-        { path: "ethos", Component: Ethos },
+        { path: "about", Component: About },
+        { path: "ethos", element: <Navigate to="/about" replace /> },
       ],
     },
   ],
