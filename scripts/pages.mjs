@@ -20,7 +20,7 @@ const VITE_INDEX = `<!doctype html>
       content="Pablo Arenas Mancebo. Diseño de interfaz, UX/UI y desarrollo front-end. Barcelona."
     />
 </head>
-  <body style="margin:0;background:#060606;color:#f0ede6;">
+  <body style="margin:0;background:#fdfdfd;color:#141414;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 </body>
@@ -63,7 +63,7 @@ for (const file of ["pablo.png", ".nojekyll"]) {
 // SPA fallback en la raíz (mismo HTML que index)
 copyFileSync(join(dist, "index.html"), join(root, "404.html"))
 
-for (const folder of ["projects", "work"]) {
+for (const folder of ["projects", "work", "cv"]) {
   const from = join(dist, folder)
   const to = join(root, folder)
   if (existsSync(from)) {
