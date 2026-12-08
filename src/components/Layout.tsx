@@ -2,20 +2,38 @@ import { useEffect, useState } from "react"
 import { Outlet, useLocation } from "react-router"
 import Footer from "./Footer"
 
-// Blank white pause before the site settles in: full length on the first visit of a session, brief after that
-const INTRO_FIRST_MS = 1500
-const INTRO_AGAIN_MS = 350
+// Blank pause before the site settles in: longer on first visit, brief after that
+const INTRO_FIRST_MS = 1200
+const INTRO_AGAIN_MS = 280
 const SEEN_KEY = "intro-seen"
+
+async function waitForFonts(ms: number) {
+  const fonts = document.fonts
+  if (!fonts?.ready) {
+    await new Promise((r) => setTimeout(r, ms))
+    return
+  }
+  await Promise.race([fonts.ready, new Promise((r) => setTimeout(r, ms))])
+}
 
 export default function Layout() {
   const { pathname } = useLocation()
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
+    let alive = true
     const seen = sessionStorage.getItem(SEEN_KEY) === "1"
     sessionStorage.setItem(SEEN_KEY, "1")
-    const id = setTimeout(() => setReady(true), seen ? INTRO_AGAIN_MS : INTRO_FIRST_MS)
-    return () => clearTimeout(id)
+    const ms = seen ? INTRO_AGAIN_MS : INTRO_FIRST_MS
+
+    ;(async () => {
+      await waitForFonts(ms)
+      if (alive) setReady(true)
+    })()
+
+    return () => {
+      alive = false
+    }
   }, [])
 
   useEffect(() => {
@@ -29,21 +47,20 @@ export default function Layout() {
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
-      <div className="reveal" style={{ "--d": "1.1s" } as React.CSSProperties}>
+      <div className="reveal" style={{ "--d": "0.55s" } as React.CSSProperties}>
         <Footer />
       </div>
 
       <style>{`
         .reveal {
           opacity: 0;
-          transform: translate3d(0, 6px, 0);
-          animation: site-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) forwards;
+          animation: site-reveal 0.8s ease-out var(--d, 0s) forwards;
         }
         @keyframes site-reveal {
-          to { opacity: 1; transform: translate3d(0, 0, 0); }
+          to { opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .reveal { animation: none; opacity: 1; transform: none; }
+          .reveal { animation: none; opacity: 1; }
         }
       `}</style>
     </div>

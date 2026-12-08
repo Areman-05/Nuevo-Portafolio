@@ -8,13 +8,13 @@ export default function Home() {
   return (
     <section className="flex flex-1 items-center px-[8vw] py-24">
       <div className="flex w-full flex-col gap-y-10 font-sans text-[13px] font-light lowercase tracking-[0.32em] xl:text-[15px] md:flex-row md:items-center md:justify-between">
-        <h1 className="track-in flex flex-wrap items-center gap-y-3 font-light text-[#141414]" style={{ "--d": "0s" } as React.CSSProperties}>
+        <h1 className="track-in flex flex-wrap items-center gap-y-3 font-light text-[#141414] md:flex-nowrap" style={{ "--d": "0s" } as React.CSSProperties}>
           <span>pablo arenas</span>
           <span aria-hidden="true" className="home-bar mx-[1.5em] inline-block h-[1.15em] w-px bg-[#141414]/55" />
           <span className="text-[#6e6e6e]">{t.role}</span>
         </h1>
 
-        <nav aria-label="Principal" className="home-nav track-in flex gap-[3em] text-[#141414]" style={{ "--d": ".35s" } as React.CSSProperties}>
+        <nav aria-label="Principal" className="home-nav track-in flex gap-[3em] text-[#141414]" style={{ "--d": ".28s" } as React.CSSProperties}>
           <Link to="/work" className="home-link py-2">
             {t.projects}
           </Link>
@@ -25,22 +25,20 @@ export default function Home() {
       </div>
 
       <style>{`
-        /* Fade + soft rise only — no letter-spacing (that reflows and jumps at the end) */
+        /* Opacity only — no translate (overshoot/easing felt like a jump into place) */
         .track-in {
           opacity: 0;
-          transform: translate3d(0, 6px, 0);
-          animation: track-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) forwards;
+          animation: track-in 0.9s ease-out var(--d, 0s) forwards;
         }
         @keyframes track-in {
-          to { opacity: 1; transform: translate3d(0, 0, 0); }
+          to { opacity: 1; }
         }
         .home-bar {
-          transform: scaleY(0);
-          transform-origin: center;
-          animation: bar-in 1s cubic-bezier(0.65, 0, 0.35, 1) 0.75s forwards;
+          opacity: 0;
+          animation: bar-in 0.7s ease-out 0.55s forwards;
         }
         @keyframes bar-in {
-          to { transform: scaleY(1); }
+          to { opacity: 1; }
         }
 
         .home-link {
@@ -50,7 +48,7 @@ export default function Home() {
         .home-link:hover, .home-link:focus-visible { background-size: calc(100% - .32em) 1px; outline: none; }
         .home-nav:has(.home-link:hover) .home-link:not(:hover) { color: #8c8c8c; opacity: .6; }
         @media (prefers-reduced-motion: reduce) {
-          .track-in, .home-bar { animation: none; opacity: 1; transform: none; }
+          .track-in, .home-bar { animation: none; opacity: 1; }
         }
       `}</style>
     </section>
